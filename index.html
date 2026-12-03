@@ -7347,7 +7347,8 @@ let S=1,vw=700,oy=0,dp=1,heroes=[],minions=[],towers=[],projs=[],zones=[],fx=[],
 var AC=null,SND=true,lastSf=0;try{SND=localStorage.getItem('hub_sound')!=='0'}catch(e){}
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.hub==='sound')SND=!!d.on;});
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=false}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
-function tone(f,d,type,v,when,f2){if(!SND)return;var a=ac();if(!a)return;var t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function tone(f,d,type,v,when,f2){try{toneX(f,d,type,v,when,f2)}catch(e){}}
+function toneX(f,d,type,v,when,f2){if(!SND)return;var a=ac();if(!a)return;var t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function thr(ms){var n=Date.now();if(n-lastSf<ms)return false;lastSf=n;return true}
 function sfxHit(a,b){if(!thr(45))return;if(b)tone(110,.14,'sawtooth',.12,0,60);else if(a)tone(680,.05,'triangle',.08,0,380)}
 function sfxAtk(m){tone(m?300:600,.06,'square',.05,0,m?150:300)}
@@ -7463,18 +7464,19 @@ function fin(win){if(!run)return;run=false;sfxEnd(win);if(inHub&&!reported){repo
 function loop(n){if(!run)return;const dt=Math.min(.05,(n-last)/1000);last=n;upd(dt);draw();hud();requestAnimationFrame(loop)}
 function showLvl(){$('#lvl').textContent=inHub?'對手強度：'+PWN[pwLv()]+'（依戰力 '+pwPower()+' 自動配對，勝 +100／敗 −100）':'對手強度：普通（單機）'}
 showLvl();
+function tap(el,fn){let _lt=0;const run=e=>{const n=Date.now();if(n-_lt<400)return;_lt=n;try{fn(e)}catch(x){console.error(x)}};el.addEventListener('touchend',e=>{e.preventDefault();run(e)},{passive:false});el.addEventListener('click',run);}
 function goHome(){try{window.parent.postMessage({hub:'home'},'*')}catch(e){}}
-document.querySelectorAll('.hh').forEach(b=>{b.hidden=!inHub;b.onclick=goHome});
+document.querySelectorAll('.hh').forEach(b=>{b.hidden=!inHub;tap(b,goHome)});
 function doPause(){if(!run||paused)return;paused=1;run=false;mv.x=mv.y=0;atkHeld=0;mAtk=0;keys={};$('#pause').hidden=false}
 function doResume(){if(!paused)return;paused=0;$('#pause').hidden=true;run=true;last=performance.now();requestAnimationFrame(loop)}
-$('#bPause').onclick=()=>paused?doResume():doPause();
+tap($('#bPause'),()=>paused?doResume():doPause());
 $('#bPause').addEventListener('pointerdown',e=>e.stopPropagation());
-$('#pRes').onclick=doResume;
-$('#pMenu').onclick=()=>{paused=0;run=false;$('#pause').hidden=true;$('#end').hidden=true;showLvl();$('#menu').hidden=false};
+tap($('#pRes'),doResume);
+tap($('#pMenu'),()=>{paused=0;run=false;$('#pause').hidden=true;$('#end').hidden=true;showLvl();$('#menu').hidden=false});
 addEventListener('message',e=>{if(e.data&&e.data.hub==='pause')doPause()});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){paused?doResume():doPause()}});
-document.querySelectorAll('.hero').forEach(b=>b.onclick=()=>{tone(660,.06,'square',.07,0,880);window._k=b.dataset.k;init(window._k)});
-$('#again').onclick=()=>{$('#end').hidden=true;showLvl();$('#menu').hidden=false};
+document.querySelectorAll('.hero').forEach(b=>tap(b,()=>{tone(660,.06,'square',.07,0,880);window._k=b.dataset.k;init(window._k)}));
+tap($('#again'),()=>{$('#end').hidden=true;showLvl();$('#menu').hidden=false});
 const ba=$('#ba');ba.onpointerdown=e=>{e.preventDefault();atkHeld=1};['pointerup','pointerleave','pointercancel'].forEach(v=>ba.addEventListener(v,()=>atkHeld=0));
 document.querySelectorAll('.sk').forEach(b=>b.onpointerdown=e=>{e.preventDefault();if(run)cast(player,+b.dataset.i)});
 let jid=null,jo;const z=$('#zone'),jb=$('#jb'),jk=$('#jk');
@@ -13506,6 +13508,7 @@ var sk = curSkin();
 var html = GAMES[id].split("@@SPRAYURI@@").join(sk ? sk.url : SPRAYURL);
 var pre = sk ? '<script>window.__SK=1;window.__SKURL="' + sk.url + '";<' + '/script>' : "";
 pre += '<script>window.__RPOK=function(){try{if(localStorage.getItem("hub_vip")==="1")return true;var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),o=JSON.parse(localStorage.getItem("hub_rep")||"{}");if(o.d===k&&o.n>=1){alert("🔒 沒有 VIP 每天只能複盤一次，今天已經用過了。\\n開啟 VIP 可無限複盤，明天會重新計算。");return false}localStorage.setItem("hub_rep",JSON.stringify({d:k,n:(o.d===k?o.n:0)+1}));return true}catch(e){return true}};<' + '/script>';
+pre += '<script>(function(){var S=null,RE=/大廳|選單|返回|回到|主頁|home|menu|back/i;function btn(t){return t&&t.closest?t.closest("button,[role=button],.btn,a,[onclick]"):null}document.addEventListener("touchstart",function(e){var b=btn(e.target),t=e.changedTouches[0];S=b?{b:b,x:t.clientX,y:t.clientY,t:Date.now(),id:t.identifier}:null},true);document.addEventListener("touchend",function(e){var s=S;S=null;if(!s)return;var t=e.changedTouches[0];if(t.identifier!==s.id)return;if(Math.hypot(t.clientX-s.x,t.clientY-s.y)>14||Date.now()-s.t>700)return;var b=s.b,tx=(b.innerText||b.textContent||"")+" "+(b.id||"")+" "+(typeof b.className==="string"?b.className:"");if(!RE.test(tx))return;var got=false;function f(){got=true}b.addEventListener("click",f,true);setTimeout(function(){b.removeEventListener("click",f,true);if(got||!b.isConnected||b.disabled)return;var r=b.getBoundingClientRect(),cs=getComputedStyle(b);if(r.width<2||cs.visibility==="hidden"||cs.display==="none")return;try{b.click()}catch(x){}},320)},true);document.addEventListener("touchcancel",function(){S=null},true)})();<' + '/script>';
 if (seed) { pre += seedScript(seed); dailySess = { id: id, t0: Date.now(), day: todayKey() }; }
 if (pre) html = html.replace("<head>", function () { return "<head>" + pre; });
 frameUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
