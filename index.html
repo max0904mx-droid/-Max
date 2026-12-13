@@ -14784,6 +14784,7 @@ else if (d.hub === "open" && typeof d.game === "string" && GAMES[d.game]) openGa
 else if (d.hub === "sound") setSound(!!d.on, true);
 });
 /* ===== MAX GAME WORLD 大廳邏輯 ===== */
+window.__lbS = 1;
 var lbSel = null, lbStrip = document.getElementById("lbStrip");
 function lbOrder() { return CATALOG.filter(function (g) { return !!GAMES[g.id]; }); }
 function lbPick(id, scroll) {
@@ -14834,6 +14835,7 @@ lbTap(document.getElementById("lbBox"), function () { document.getElementById("s
 });
 document.getElementById("sheetStat").querySelector(".bx").insertBefore(dailyBar, document.getElementById("achBtn"));
 lbStrip.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { lbStrip.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+window.__lbS = 2;
 /* --- 背景：夜空城堡 --- */
 (function () {
   var cv = document.getElementById("lobbyBg"), c = cv.getContext("2d"), w = 0, h = 0, dpr = 1, T = 0, last = 0;
@@ -14903,6 +14905,7 @@ lbStrip.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) > Math.a
   }
   requestAnimationFrame(frame);
 })();
+window.__lbS = 3;
 function lbOpenPick() {
   var gr = document.getElementById("lbPickGrid"); gr.innerHTML = "";
   lbOrder().forEach(function (g) {
@@ -14917,9 +14920,10 @@ function lbOpenPick() {
 }
 lbTap(document.getElementById("lbInfo"), lbOpenPick);
 setInterval(lbRefresh, 1500);
-try { renderLobby(); } catch (e) { window.__lbErr("renderLobby: " + e.message); }
+try { renderLobby(); window.__lbS = 4; } catch (e) { window.__lbErr("renderLobby: " + e.message); }
 window.addEventListener("load", function () { if (!lbSel) { try { renderLobby(); } catch (e) { window.__lbErr("load: " + e.message); } } });
 })();
 </script>
+<script>setTimeout(function(){var g=document.getElementById("lbGN");if(!window.__lbS||window.__lbS<4||!g||!g.textContent){window.__lbErr("\u8a3a\u65b7 step="+window.__lbS+" gn="+(g?g.textContent:"none")+" ua="+navigator.userAgent.slice(-40))}},2500);window.addEventListener("unhandledrejection",function(e){window.__lbErr("promise: "+(e.reason&&e.reason.message||e.reason))});</script>
 </body>
 </html>
