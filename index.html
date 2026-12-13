@@ -14786,7 +14786,7 @@ else if (d.hub === "sound") setSound(!!d.on, true);
 var lbSel = null, lbStrip = document.getElementById("lbStrip");
 function lbOrder() { return CATALOG.filter(function (g) { return !!GAMES[g.id]; }); }
 function lbPick(id, scroll) {
-  lbSel = id; var g = null; CATALOG.forEach(function (x) { if (x.id === id) g = x; }); if (!g) return;
+  var g = null; CATALOG.forEach(function (x) { if (x.id === id && GAMES[x.id]) g = x; }); if (!g) return; lbSel = id;
   [].forEach.call(lbStrip.children, function (t) { var on = t._id === id; t.classList.toggle("on", on); if (on && scroll) { try { lbStrip.scrollTo({ left: t.offsetLeft - (lbStrip.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); } catch (e) { lbStrip.scrollLeft = t.offsetLeft - (lbStrip.clientWidth - t.offsetWidth) / 2; } } });
   var ico = document.getElementById("lbIco"); ico.textContent = g.icon; ico.style.setProperty("--c1", g.c1); ico.style.setProperty("--c2", g.c2);
   document.getElementById("lbGN").textContent = g.name;
@@ -14803,7 +14803,9 @@ function renderLobby() {
     t.addEventListener("click", function () { try { HSFX.soon && 0; } catch (e) {} lbPick(g.id, true); });
     lbStrip.appendChild(t);
   });
-  var want = keep && GAMES[keep] ? keep : (rec[0] && GAMES[rec[0]] ? rec[0] : (list[0] && list[0].id));
+  var ids = list.map(function (g) { return g.id; }), want = null;
+  if (keep && ids.indexOf(keep) >= 0) want = keep; else { for (var q = 0; q < rec.length; q++) { if (ids.indexOf(rec[q]) >= 0) { want = rec[q]; break; } } }
+  if (!want && ids.length) want = ids[0];
   if (want) lbPick(want, true);
   lbRefresh();
 }
@@ -14813,11 +14815,17 @@ function lbRefresh() {
   var d = document.getElementById("lbDot"), c = 0; try { c = boxCount(); } catch (e) {}
   if (d) { d.textContent = c; d.classList.toggle("on", c > 0); }
 }
-document.getElementById("lbPlay").addEventListener("click", function () { if (lbSel && GAMES[lbSel]) { try { HSFX.open(); } catch (e) {} openGame(lbSel); } });
+function lbTap(el, fn) { var tm = 0, sx = 0, sy = 0, mv = false;
+  el.addEventListener("touchstart", function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; mv = false; }, { passive: true });
+  el.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - sx) + Math.abs(t.clientY - sy) > 12) mv = true; }, { passive: true });
+  el.addEventListener("touchend", function (e) { if (mv) return; if (e.cancelable) e.preventDefault(); var n = Date.now(); if (n - tm < 400) return; tm = n; fn(e); });
+  el.addEventListener("click", function (e) { var n = Date.now(); if (n - tm < 400) return; tm = n; fn(e); }); }
+function lbPlay() { if (!lbSel || !GAMES[lbSel]) { var l = lbOrder(); if (l.length) lbPick(l[0].id, false); } if (lbSel && GAMES[lbSel]) { try { HSFX.open(); } catch (e) {} openGame(lbSel); } }
+lbTap(document.getElementById("lbPlay"), lbPlay);
 function lbSheet(id, on) { document.getElementById(id).classList.toggle("show", on); }
-document.getElementById("lbSet").addEventListener("click", function () { lbSheet("sheetSet", true); });
-document.getElementById("lbStat").addEventListener("click", function () { lbSheet("sheetStat", true); });
-document.getElementById("lbBox").addEventListener("click", function () { document.getElementById("skinBtn").click(); });
+lbTap(document.getElementById("lbSet"), function () { lbSheet("sheetSet", true); });
+lbTap(document.getElementById("lbStat"), function () { lbSheet("sheetStat", true); });
+lbTap(document.getElementById("lbBox"), function () { document.getElementById("skinBtn").click(); });
 [].forEach.call(document.querySelectorAll(".lbSheet"), function (s) {
   s.addEventListener("click", function (e) { if (e.target === s) s.classList.remove("show"); });
   var cl = s.querySelector(".cl"); if (cl) cl.addEventListener("click", function () { s.classList.remove("show"); });
@@ -14901,12 +14909,12 @@ function lbOpenPick() {
     b.style.setProperty("--c1", g.c1); b.style.setProperty("--c2", g.c2);
     b.innerHTML = '<span class="pi"></span><span><b></b><small></small></span>';
     b.querySelector(".pi").textContent = g.icon; b.querySelector("b").textContent = g.name; b.querySelector("small").textContent = g.desc;
-    b.addEventListener("click", function () { lbPick(g.id, true); lbSheet("sheetPick", false); });
+    lbTap(b, function () { lbPick(g.id, true); lbSheet("sheetPick", false); });
     gr.appendChild(b);
   });
   lbSheet("sheetPick", true);
 }
-document.getElementById("lbInfo").addEventListener("click", lbOpenPick);
+lbTap(document.getElementById("lbInfo"), lbOpenPick);
 setInterval(lbRefresh, 1500);
 renderLobby();
 })();
