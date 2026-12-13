@@ -176,6 +176,7 @@ button.snd { background: rgba(8,28,50,.88); color: #8fe9ff; border: 1px solid rg
 </style>
 </head>
 <body>
+<script>window.__lbErr=function(m){try{var d=document.getElementById("lbErr");if(!d){d=document.createElement("div");d.id="lbErr";d.style.cssText="position:fixed;left:6px;right:6px;top:60px;z-index:999;background:rgba(160,0,20,.92);color:#fff;font:12px/1.4 monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;pointer-events:none";document.body.appendChild(d)}d.textContent="\u932f\u8aa4\uff08\u8acb\u622a\u5716\u7d66 Claude\uff09\uff1a"+m;}catch(e){}};window.addEventListener("error",function(e){window.__lbErr((e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||""))});</script>
 <div id="hub">
 <canvas id="lobbyBg"></canvas>
 <div class="lbTop">
@@ -14916,7 +14917,8 @@ function lbOpenPick() {
 }
 lbTap(document.getElementById("lbInfo"), lbOpenPick);
 setInterval(lbRefresh, 1500);
-renderLobby();
+try { renderLobby(); } catch (e) { window.__lbErr("renderLobby: " + e.message); }
+window.addEventListener("load", function () { if (!lbSel) { try { renderLobby(); } catch (e) { window.__lbErr("load: " + e.message); } } });
 })();
 </script>
 </body>
