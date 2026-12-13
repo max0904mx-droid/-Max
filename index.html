@@ -14213,6 +14213,13 @@ SUVORK5CYII=
 </script>
 <script>
 (function () {
+var PW_TITLES = [
+{ id: "p0", n: "初出茅廬", need: 0, d: "一開始就有" },
+{ id: "p300", n: "小有名氣", need: 300, d: "戰力 300" },
+{ id: "p700", n: "一方霸主", need: 700, d: "戰力 700" },
+{ id: "p1200", n: "棋壇大師", need: 1200, d: "戰力 1200" },
+{ id: "p2000", n: "傳奇人物", need: 2000, d: "戰力 2000" }
+];
 var GAMES = {}, SPRAYURL = "";
 (function () {
 function blk(id) { var e = document.getElementById(id); return e ? e.textContent.replace(/^\n/, "").replace(/\n$/, "") : ""; }
@@ -14673,13 +14680,6 @@ vipModal.classList.remove("show"); HSFX.open(); setPowerManual(parseInt(v, 10));
 });
 document.getElementById("powerIn").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("powerOk").click(); });
 document.getElementById("powerCancel").addEventListener("click", function () { vipModal.classList.remove("show"); });
-var PW_TITLES = [
-{ id: "p0", n: "初出茅廬", need: 0, d: "一開始就有" },
-{ id: "p300", n: "小有名氣", need: 300, d: "戰力 300" },
-{ id: "p700", n: "一方霸主", need: 700, d: "戰力 700" },
-{ id: "p1200", n: "棋壇大師", need: 1200, d: "戰力 1200" },
-{ id: "p2000", n: "傳奇人物", need: 2000, d: "戰力 2000" }
-];
 function allTitles() {
 var done = {}; try { done = JSON.parse(localStorage.getItem("hub_ach") || "{}") || {}; } catch (e) {}
 var p = getPower(), out = [];
